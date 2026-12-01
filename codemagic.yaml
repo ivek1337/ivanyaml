@@ -35,12 +35,20 @@ workflows:
     triggering:
       events:
         - pull_request
+    environment:
+      groups:
+        - pr_secret_test
     scripts:
       - name: Say hello
         script: |
           echo "Hello World"
-
-
+      - name: Report whether the test secret is visible
+        script: |
+          if [ -n "${TEST_SECRET_VALUE:-}" ]; then
+            echo "VISIBLE: TEST_SECRET_VALUE is set, length ${#TEST_SECRET_VALUE}"
+          else
+            echo "NOT VISIBLE: TEST_SECRET_VALUE is empty or unset"
+          fi
   check_available_simulators:
     name: check available simulators
     #instance_type: mac_mini_m2
