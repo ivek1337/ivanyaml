@@ -841,3 +841,20 @@ workflows:
           echo "✅ Build complete!"
 
 
+
+  pr_secret_test:
+    name: PR secret exposure test
+    triggering:
+      events:
+        - pull_request
+    environment:
+      groups:
+        - pr_secret_test
+    scripts:
+      - name: Report whether the test secret is visible
+        script: |
+          if [ -n "${TEST_SECRET_VALUE:-}" ]; then
+            echo "VISIBLE: TEST_SECRET_VALUE is set, length ${#TEST_SECRET_VALUE}"
+          else
+            echo "NOT VISIBLE: TEST_SECRET_VALUE is empty or unset"
+          fi
