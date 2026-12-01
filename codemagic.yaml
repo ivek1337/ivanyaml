@@ -30,6 +30,16 @@ definitions:
     slack:
       channel: "#builds" 
 workflows: 
+  hello_world_pr:
+    name: Hello World PR test
+    triggering:
+      events:
+        - pull_request
+    scripts:
+      - name: Say hello
+        script: |
+          echo "Hello World"
+
 
   check_available_simulators:
     name: check available simulators
@@ -72,201 +82,201 @@ workflows:
           echo "RAM: $(($(sysctl -n hw.memsize) / 1024 / 1024 / 1024)) GB"
 
           
-  check_labels_and_build:
-    triggering:
-      events:
-        - pull_request
-    environment:
-      groups:
-        - GitHub Token # Set this secret in your Codemagic project
-      vars:
-        REPO_OWNER: ivek1337 #change to your Repo owner
-        REPO_NAME: ivanyaml #change to your repo name
-        PR_NUMBER: $CM_PULL_REQUEST_NUMBER #automatically fetched by Codemagic webhook on PR
-    pre_clone_scripts:
-      - name: Check PR labels via GitHub API
-        script: |
-          echo "Fetching labels for PR #$PR_NUMBER in $REPO_OWNER/$REPO_NAME..."
+  # check_labels_and_build:
+  #   triggering:
+  #     events:
+  #       - pull_request
+  #   environment:
+  #     groups:
+  #       - GitHub Token # Set this secret in your Codemagic project
+  #     vars:
+  #       REPO_OWNER: ivek1337 #change to your Repo owner
+  #       REPO_NAME: ivanyaml #change to your repo name
+  #       PR_NUMBER: $CM_PULL_REQUEST_NUMBER #automatically fetched by Codemagic webhook on PR
+  #   pre_clone_scripts:
+  #     - name: Check PR labels via GitHub API
+  #       script: |
+  #         echo "Fetching labels for PR #$PR_NUMBER in $REPO_OWNER/$REPO_NAME..."
 
-          labels_json=$(curl -s -H "Authorization: token $ghtoken" \
-            -H "Accept: application/vnd.github.v3+json" \
-            "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/issues/$PR_NUMBER/labels")
+  #         labels_json=$(curl -s -H "Authorization: token $ghtoken" \
+  #           -H "Accept: application/vnd.github.v3+json" \
+  #           "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/issues/$PR_NUMBER/labels")
 
-          echo "Raw API response:"
-          echo "$labels_json"
+  #         echo "Raw API response:"
+  #         echo "$labels_json"
 
-          # Test if response is a JSON array
-          if ! echo "$labels_json" | jq -e 'type == "array"' > /dev/null; then
-            echo "API response is not a JSON array. Aborting."
-            exit 1
-          fi
+  #         # Test if response is a JSON array
+  #         if ! echo "$labels_json" | jq -e 'type == "array"' > /dev/null; then
+  #           echo "API response is not a JSON array. Aborting."
+  #           exit 1
+  #         fi
 
-          echo "Labels:"
-          echo "$labels_json" | jq -r '.[].name'
+  #         echo "Labels:"
+  #         echo "$labels_json" | jq -r '.[].name'
 
-          # Check if label "good to merg" exists
-          echo "$labels_json" | jq -e '.[] | select(.name | ascii_downcase == "good to merg")' > /dev/null
+  #         # Check if label "good to merg" exists
+  #         echo "$labels_json" | jq -e '.[] | select(.name | ascii_downcase == "good to merg")' > /dev/null
 
-          if [ $? -eq 0 ]; then
-            echo "Label 'good to merg' found. Continuing build."
-          else
-            echo "Label 'good to merg' not found. Stopping build."
-            exit 1
-          fi
-    scripts:
-      - name: Check PR labels via GitHub API
-        script: |
-          echo "Fetching labels for PR #$PR_NUMBER in $REPO_OWNER/$REPO_NAME..."
+  #         if [ $? -eq 0 ]; then
+  #           echo "Label 'good to merg' found. Continuing build."
+  #         else
+  #           echo "Label 'good to merg' not found. Stopping build."
+  #           exit 1
+  #         fi
+  #   scripts:
+  #     - name: Check PR labels via GitHub API
+  #       script: |
+  #         echo "Fetching labels for PR #$PR_NUMBER in $REPO_OWNER/$REPO_NAME..."
 
-          labels_json=$(curl -s -H "Authorization: token $ghtoken" \
-            -H "Accept: application/vnd.github.v3+json" \
-            "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/issues/$PR_NUMBER/labels")
+  #         labels_json=$(curl -s -H "Authorization: token $ghtoken" \
+  #           -H "Accept: application/vnd.github.v3+json" \
+  #           "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/issues/$PR_NUMBER/labels")
 
-          echo "Raw API response:"
-          echo "$labels_json"
+  #         echo "Raw API response:"
+  #         echo "$labels_json"
 
-          # Test if response is a JSON array
-          if ! echo "$labels_json" | jq -e 'type == "array"' > /dev/null; then
-            echo "API response is not a JSON array. Aborting."
-            exit 1
-          fi
+  #         # Test if response is a JSON array
+  #         if ! echo "$labels_json" | jq -e 'type == "array"' > /dev/null; then
+  #           echo "API response is not a JSON array. Aborting."
+  #           exit 1
+  #         fi
 
-          echo "Labels:"
-          echo "$labels_json" | jq -r '.[].name'
+  #         echo "Labels:"
+  #         echo "$labels_json" | jq -r '.[].name'
 
-          # Check if label "good to merg" exists
-          echo "$labels_json" | jq -e '.[] | select(.name | ascii_downcase == "good to merg")' > /dev/null
+  #         # Check if label "good to merg" exists
+  #         echo "$labels_json" | jq -e '.[] | select(.name | ascii_downcase == "good to merg")' > /dev/null
 
-          if [ $? -eq 0 ]; then
-            echo "Label 'good to merg' found. Continuing build."
-          else
-            echo "Label 'good to merg' not found. Stopping build."
-            exit 1
-          fi
+  #         if [ $? -eq 0 ]; then
+  #           echo "Label 'good to merg' found. Continuing build."
+  #         else
+  #           echo "Label 'good to merg' not found. Stopping build."
+  #           exit 1
+  #         fi
 
-      - name: Continue with build
-        script: |
-          echo "Running main build steps..."
-          # Your build commands here
+  #     - name: Continue with build
+  #       script: |
+  #         echo "Running main build steps..."
+  #         # Your build commands here
 
 
-  label-triggered-checks:
-    name: Label Triggered Checks
-    triggering:
-      events:
-        - pull_request
-      cancel_previous_builds: true
-    #when:
-    #  condition: event.pull_request.labels[-1].name == "b new"
-    integrations:
-      app_store_connect: ivan-codemagic-demo
+  # label-triggered-checks:
+  #   name: Label Triggered Checks
+  #   triggering:
+  #     events:
+  #       - pull_request
+  #     cancel_previous_builds: true
+  #   #when:
+  #   #  condition: event.pull_request.labels[-1].name == "b new"
+  #   integrations:
+  #     app_store_connect: ivan-codemagic-demo
   
-    environment:
-      xcode: 16.4
-      groups:
-        - keystore_credentials
-        - google_play
-        - codepush
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: io.codemagic.ivanyaml
-      vars:
-        APP_ID: 6738692730 # <-- Use the TestFlight Apple id number (An automatically generated ID assigned to your app) found under General > App Information > Apple ID.
-      flutter: stable
-    pre_clone_scripts:
-      - name: Print all PR labels before clone
-        script: |
-          echo "All PR labels:"
-          echo "$GITHUB_EVENT_PAYLOAD" | jq -r '.pull_request.labels[].name'
-          echo "$GITHUB_EVENT_PAYLOAD" | jq '.'
-    scripts:
-      - name: Print all PR labels after clone
-        script: |
-          echo "All PR labels:"
-          echo "$GITHUB_EVENT_PAYLOAD" | jq -r '.pull_request.labels[].name'
-          echo "$GITHUB_EVENT_PAYLOAD" | jq '.'
+  #   environment:
+  #     xcode: 16.4
+  #     groups:
+  #       - keystore_credentials
+  #       - google_play
+  #       - codepush
+  #     ios_signing:
+  #       distribution_type: app_store
+  #       bundle_identifier: io.codemagic.ivanyaml
+  #     vars:
+  #       APP_ID: 6738692730 # <-- Use the TestFlight Apple id number (An automatically generated ID assigned to your app) found under General > App Information > Apple ID.
+  #     flutter: stable
+  #   pre_clone_scripts:
+  #     - name: Print all PR labels before clone
+  #       script: |
+  #         echo "All PR labels:"
+  #         echo "$GITHUB_EVENT_PAYLOAD" | jq -r '.pull_request.labels[].name'
+  #         echo "$GITHUB_EVENT_PAYLOAD" | jq '.'
+  #   scripts:
+  #     - name: Print all PR labels after clone
+  #       script: |
+  #         echo "All PR labels:"
+  #         echo "$GITHUB_EVENT_PAYLOAD" | jq -r '.pull_request.labels[].name'
+  #         echo "$GITHUB_EVENT_PAYLOAD" | jq '.'
 
-      - name: Melos&bootstrap
-        script: |
-          echo "FLUTTER_ROOT is set to: $FLUTTER_ROOT"
-          echo "CM_BUILD_DIR is set to: $CM_BUILD_DIR"
+  #     - name: Melos&bootstrap
+  #       script: |
+  #         echo "FLUTTER_ROOT is set to: $FLUTTER_ROOT"
+  #         echo "CM_BUILD_DIR is set to: $CM_BUILD_DIR"
           
-          if [ -d "$CM_BUILD_DIR/.fvm/" ]; then
-            echo "$CM_BUILD_DIR/.fvm/ exists."
-          else
-            echo "$CM_BUILD_DIR/.fvm/ does not exist, creating it now."
-            mkdir -p $CM_BUILD_DIR/.fvm/
-          fi
+  #         if [ -d "$CM_BUILD_DIR/.fvm/" ]; then
+  #           echo "$CM_BUILD_DIR/.fvm/ exists."
+  #         else
+  #           echo "$CM_BUILD_DIR/.fvm/ does not exist, creating it now."
+  #           mkdir -p $CM_BUILD_DIR/.fvm/
+  #         fi
           
-          ln -s $FLUTTER_ROOT $CM_BUILD_DIR/.fvm/flutter_sdk
-          echo "Symbolic link created."
-          echo "Verifying symbolic link..."
-          ls -l $CM_BUILD_DIR/.fvm/flutter_sdk
-          $CM_BUILD_DIR/.fvm/flutter_sdk/bin/flutter --version
+  #         ln -s $FLUTTER_ROOT $CM_BUILD_DIR/.fvm/flutter_sdk
+  #         echo "Symbolic link created."
+  #         echo "Verifying symbolic link..."
+  #         ls -l $CM_BUILD_DIR/.fvm/flutter_sdk
+  #         $CM_BUILD_DIR/.fvm/flutter_sdk/bin/flutter --version
           
-          # Run commands that might fail, but continue if they do
-          dart pub global activate flutterfire_cli || echo "FlutterFire CLI activation failed, continuing..."
-          dart pub global activate melos || echo "Melos activation failed, continuing..."
-          melos bootstrap || echo "Melos bootstrap failed, continuing..."
+  #         # Run commands that might fail, but continue if they do
+  #         dart pub global activate flutterfire_cli || echo "FlutterFire CLI activation failed, continuing..."
+  #         dart pub global activate melos || echo "Melos activation failed, continuing..."
+  #         melos bootstrap || echo "Melos bootstrap failed, continuing..."
   
-      - name: Machine Specs
-        script: |
-          echo "Machine: $(sysctl -n machdep.cpu.brand_string)"
-          echo "CPU cores: $(sysctl -n hw.physicalcpu) physical / $(sysctl -n hw.logicalcpu) logical"
-          echo "RAM: $(($(sysctl -n hw.memsize) / 1024 / 1024 / 1024)) GB"
+  #     - name: Machine Specs
+  #       script: |
+  #         echo "Machine: $(sysctl -n machdep.cpu.brand_string)"
+  #         echo "CPU cores: $(sysctl -n hw.physicalcpu) physical / $(sysctl -n hw.logicalcpu) logical"
+  #         echo "RAM: $(($(sysctl -n hw.memsize) / 1024 / 1024 / 1024)) GB"
 
-      - name: Set up code signing settings on Xcode project
-        script: | 
-          xcode-project use-profiles
-      - name: Get Flutter packages
-        script: | 
-          flutter pub get
-      - name: Install pods
-        script: | 
-          find . -name "Podfile" -execdir pod install \;
-      - name: Flutter analyze
-        script: | 
-          flutter analyze
-      - name: Flutter unit tests
-        script: | 
-          flutter test
-        ignore_failure: true
-      - name: Flutter build ipa
-        script: | 
-          BUILD_NUMBER=$(($(app-store-connect get-latest-testflight-build-number "$APP_ID") + 1))
-          flutter build ipa --release \
-            --build-name=1.0.$BUILD_NUMBER \
-            --build-number=$BUILD_NUMBER \
-            --export-options-plist=/Users/builder/export_options.plist
-      - name: Check .ipa Path
-        script: |
-          ls -R build/ios/
+  #     - name: Set up code signing settings on Xcode project
+  #       script: | 
+  #         xcode-project use-profiles
+  #     - name: Get Flutter packages
+  #       script: | 
+  #         flutter pub get
+  #     - name: Install pods
+  #       script: | 
+  #         find . -name "Podfile" -execdir pod install \;
+  #     - name: Flutter analyze
+  #       script: | 
+  #         flutter analyze
+  #     - name: Flutter unit tests
+  #       script: | 
+  #         flutter test
+  #       ignore_failure: true
+  #     - name: Flutter build ipa
+  #       script: | 
+  #         BUILD_NUMBER=$(($(app-store-connect get-latest-testflight-build-number "$APP_ID") + 1))
+  #         flutter build ipa --release \
+  #           --build-name=1.0.$BUILD_NUMBER \
+  #           --build-number=$BUILD_NUMBER \
+  #           --export-options-plist=/Users/builder/export_options.plist
+  #     - name: Check .ipa Path
+  #       script: |
+  #         ls -R build/ios/
 
-    artifacts:
-      - build/ios/ipa/*.ipa
-      - /tmp/xcodebuild_logs/*.log
-      - flutter_drive.log
-    publishing:
-      email:
-        recipients:
-          - ivan@codemagic.io
-          - user_2@example.com
-        notify:
-          success: true
-          failure: true
-      app_store_connect:
-        auth: integration
+  #   artifacts:
+  #     - build/ios/ipa/*.ipa
+  #     - /tmp/xcodebuild_logs/*.log
+  #     - flutter_drive.log
+  #   publishing:
+  #     email:
+  #       recipients:
+  #         - ivan@codemagic.io
+  #         - user_2@example.com
+  #       notify:
+  #         success: true
+  #         failure: true
+  #     app_store_connect:
+  #       auth: integration
 
-        # Configuration related to TestFlight (optional)
-        # Note: This action is performed during post-processing.
-        submit_to_testflight: false
-        beta_groups: # Specify the names of beta tester groups that will get access to the build once it has passed beta review.
-          - group name 1
-          - group name 2
+  #       # Configuration related to TestFlight (optional)
+  #       # Note: This action is performed during post-processing.
+  #       submit_to_testflight: false
+  #       beta_groups: # Specify the names of beta tester groups that will get access to the build once it has passed beta review.
+  #         - group name 1
+  #         - group name 2
 
-        # Configuration related to App Store (optional)
-        # Note: This action is performed during post-processing.
-        submit_to_app_store: false
+  #       # Configuration related to App Store (optional)
+  #       # Note: This action is performed during post-processing.
+  #       submit_to_app_store: false
 
 
   ios-yaml-workflow:
@@ -839,5 +849,4 @@ workflows:
           ls -la  # List real repo contents
           # Your iOS/Android build commands HERE
           echo "✅ Build complete!"
-
 
